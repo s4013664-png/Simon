@@ -1,0 +1,114 @@
+import React from "react";
+import { Card, CardContent } from "@/components/ui/card";
+
+// Sample data inserted directly from the uploaded JSON
+// Default placeholder data
+const defaultData = {
+  volatilityIndex: "V100",
+  predictions: {
+    mostAppearing: [],
+    leastAppearing: [],
+    matchDigits: [],
+    overUnder: { over: {}, under: {} },
+  },
+};
+
+import { useState } from "react";
+
+export default function DerivPredictions() {
+  const [data, setData] = useState(defaultData);
+
+  // Handle JSON upload
+  const handleUpload = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      try {
+        const json = JSON.parse(event.target.result);
+        setData(json);
+      } catch (error) {
+        alert("Invalid JSON file");
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-100 p-6 grid gap-6">
+      <div className="text-center mb-4">
+        <h1 className="text-3xl font-bold">Deriv Predictions - {data.volatilityIndex}</h1>
+        <p className="text-gray-600 mt-2">Upload your JSON file to update predictions</p>
+        <input type="file" accept="application/json" onChange={handleUpload} className="mt-3 p-2 border rounded" />
+      </div>Deriv Predictions - {data.volatilityIndex}</h1>
+
+      {/* Most Appearing Digits */}
+      <Card className="shadow-xl rounded-2xl">
+        <CardContent className="p-4">
+          <h2 className="text-xl font-semibold mb-3">Most Appearing Digits</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {data.predictions.mostAppearing.map((item, idx) => (
+              <div key={idx} className="bg-white p-4 rounded-xl shadow">
+                <p className="text-3xl font-bold text-blue-600">{item.digit}</p>
+                <p className="text-sm">Confidence: {item.confidence}%</p>
+                <p className="text-sm">Frequency: {item.frequency}</p>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Least Appearing Digits */}
+      <Card className="shadow-xl rounded-2xl">
+        <CardContent className="p-4">
+          <h2 className="text-xl font-semibold mb-3">Least Appearing Digits</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {data.predictions.leastAppearing.map((item, idx) => (
+              <div key={idx} className="bg-white p-4 rounded-xl shadow">
+                <p className="text-3xl font-bold text-red-600">{item.digit}</p>
+                <p className="text-sm">Confidence: {item.confidence}%</p>
+                <p className="text-sm">Frequency: {item.frequency}</p>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Match Digits */}
+      <Card className="shadow-xl rounded-2xl">
+        <CardContent className="p-4">
+          <h2 className="text-xl font-semibold mb-3">Match Predictions</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {data.predictions.matchDigits.map((item, idx) => (
+              <div key={idx} className="bg-white p-4 rounded-xl shadow">
+                <p className="text-3xl font-bold text-purple-600">{item.digit}</p>
+                <p className="text-sm">Match Probability: {item.matchProbability}%</p>
+                <p className="text-sm">Next Ticks: {item.nextTicks}</p>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Over/Under Analysis */}
+      <Card className="shadow-xl rounded-2xl">
+        <CardContent className="p-4">
+          <h2 className="text-xl font-semibold mb-3">Over / Under Analysis</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="bg-white p-4 rounded-xl shadow">
+              <h3 className="text-lg font-semibold text-green-600">Over</h3>
+              <p>Confidence: {data.predictions.overUnder.over.confidence}%</p>
+              <p>Expected Digits: {data.predictions.overUnder.over.expectedDigits.join(", ")}</p>
+            </div>
+            <div className="bg-white p-4 rounded-xl shadow">
+              <h3 className="text-lg font-semibold text-orange-600">Under</h3>
+              <p>Confidence: {data.predictions.overUnder.under.confidence}%</p>
+              <p>Expected Digits: {data.predictions.overUnder.under.expectedDigits.join(", ")}</p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
